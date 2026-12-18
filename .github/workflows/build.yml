@@ -13,6 +13,12 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - name: Unzip project if uploaded as zip
+        run: |
+          for z in *.zip; do
+            [ -f "$z" ] && unzip -q -o "$z" -x '.github/*'
+          done
+          ls -la
       - name: Locate project
         id: loc
         run: |
