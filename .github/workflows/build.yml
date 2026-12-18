@@ -16,7 +16,14 @@ jobs:
       - name: Unzip project if uploaded as zip
         run: |
           for z in *.zip; do
-            [ -f "$z" ] && unzip -q -o "$z" -x '.github/*'
+            [ -f "$z" ] || continue
+            echo "Found $z: $(stat -c %s "$z") bytes (a good upload is about 4387746 bytes)"
+            if unzip -tq "$z" >/dev/null 2>&1; then
+              unzip -q -o "$z" -x '.github/*'
+            else
+              echo "::error::$z is corrupt or incomplete. Delete it from the repo and upload it again."
+              exit 1
+            fi
           done
           ls -la
       - name: Locate project
