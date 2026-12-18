@@ -13,8 +13,18 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - uses: gradle/actions/setup-gradle@v4
+      - name: Locate project
+        id: loc
+        run: |
+          echo "Repo files:"; ls -la
+          G=$(find . -maxdepth 3 -name gradlew -not -path './.git/*' | head -n1)
+          if [ -z "$G" ]; then
+            echo "::error::gradlew not found. Project files were not uploaded to the repo (check the file list on GitHub)."
+            exit 1
+          fi
+          echo "dir=$(dirname "$G")" >> "$GITHUB_OUTPUT"
       - name: Build
+        working-directory: ${{ steps.loc.outputs.dir }}
         run: |
           chmod +x gradlew
           ./gradlew build --stacktrace --console=plain 2>&1 | tee build.log
@@ -24,4 +34,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: build-log
-          path: build.log
+          path: "**/build.log"
